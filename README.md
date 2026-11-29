@@ -2,9 +2,15 @@
 
 A Python desktop application (`CustomTkinter`) that detects vehicles in real time via camera (`OpenCV` + `YOLOv8`), automatically reads Tunisian license plates (`<series> تونس <number>`), and manages parking access and billing (Entry, Exit, Duration, Pricing).
 
+## Authentication & Role-Based Access
+
+The application includes a login screen (`Username` / `Password`) with role-based access control:
+- **Administrator**: Full access to all application modules and settings, including **Abonnés / VIP** management, **Rapports**, **Paramètres**, and deleting pointage records.
+- **Agent (`Opérateur`)**: Restricted access to operational tabs and tasks—**Tableau de bord**, **Caméras**, **Historique**, **Pointages**, and **À propos**—without administrative management, reporting, or configuration privileges.
+
 ## Key Features
 
-- **Live Camera Detection (`OpenCV` + `YOLOv8`)**: Webcam access, instant snapshot capture (`Capturer`), and vehicle detection with bounding boxes.
+- **Live Camera Detection (`OpenCV` + `YOLOv8`)**: Webcam access, instant snapshot capture (`Capturer`), image import, and vehicle detection with bounding boxes.
 - **Tunisian License Plate Recognition (`license_plate.pt` + `OpenCV` + `EasyOCR`)**:
   - License plate localization and region extraction (live preview).
   - Image preprocessing (grayscale, CLAHE, sharpening, region separation).

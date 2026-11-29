@@ -22,7 +22,7 @@ import customtkinter as ctk
 import numpy as np
 from PIL import Image
 
-from interface import database, detector, plate_ocr
+from interface import auth, database, detector, plate_ocr
 from interface.plate_utils import (
     LRM,
     TUNIS,
@@ -82,6 +82,9 @@ PAGES = [
     "À propos",
 ]
 
+# Pages réservées à l'Administrateur (l'Opérateur ne les voit pas)
+ADMIN_PAGES = {"Abonnés / VIP", "Rapports", "Paramètres"}
+
 CATEGORIES = ["VIP / Abonné", "Employé", "Liste Noire"]
 LIVE_DETECT_EVERY = 0.25
 AUTO_COOLDOWN = 20.0
@@ -134,6 +137,9 @@ class ParkingDashboard(ctk.CTk):
 
     def __init__(self):
         super().__init__()
+        self.withdraw()  # cachée jusqu'à la connexion
+        self.current_user = None
+        self.current_role = None
         ctk.set_appearance_mode("light")
 
         self.title("ParkEye - Smart Parking System")
@@ -145,6 +151,7 @@ class ParkingDashboard(ctk.CTk):
             folder.mkdir(parents=True, exist_ok=True)
 
         database.init_db()
+        auth.init_users()
         self.settings = database.get_settings()
 
         # ---- État ----
@@ -217,6 +224,7 @@ class ParkingDashboard(ctk.CTk):
         self.protocol("WM_DELETE_WINDOW", self.on_close)
         self._tick_clock()
         self._poll_job = self.after(100, self._poll_results)
+        self.after(200, self._open_login)
 
     def _reset_widget_refs(self):
         self.video_label = None
@@ -245,7 +253,7 @@ class ParkingDashboard(ctk.CTk):
         """Logo chic ParkEye en vectoriel (cercle doré/rose + icône œil/caméra)."""
 
         brand = ctk.CTkFrame(parent, fg_color="transparent")
-        brand.pack(side="left", padx=(22, 14))
+        brand.pack(side="left", padx=(14, 8))
 
         logo_canvas = tk.Canvas(
             brand, width=42, height=42, bg=BAR, highlightthickness=0
@@ -290,7 +298,7 @@ class ParkingDashboard(ctk.CTk):
             button = ctk.CTkButton(
                 tabs,
                 text=name,
-                width=max(84, len(name) * 8 + 26),
+                width=max(72, len(name) * 7 + 14),
                 height=34,
                 corner_radius=17,
                 fg_color="transparent",
@@ -299,13 +307,14 @@ class ParkingDashboard(ctk.CTk):
                 font=("Arial", 12, "bold"),
                 command=lambda page=name: self.show_page(page),
             )
-            button.pack(side="left", padx=2, pady=14)
+            button.pack(side="left", padx=1, pady=14)
             self.nav_buttons[name] = button
 
-        self.clock_label = ctk.CTkLabel(
-            bar, text="", font=("Arial", 12, "bold"), text_color="#D8B9C5"
+
+        self.user_label = ctk.CTkLabel(
+            bar, text="", font=("Arial", 12, "bold"), text_color=GOLD
         )
-        self.clock_label.pack(side="right", padx=24)
+        self.user_label.pack(side="right", padx=24)
 
         body = ctk.CTkFrame(self, fg_color="transparent")
         body.grid(row=1, column=0, sticky="nsew", padx=20, pady=(12, 8))
@@ -315,20 +324,69 @@ class ParkingDashboard(ctk.CTk):
         self.page_container = ctk.CTkFrame(body, fg_color="transparent")
         self.page_container.grid(row=0, column=0, sticky="nsew")
 
+        footer = ctk.CTkFrame(body, fg_color="transparent")
+        footer.grid(row=1, column=0, sticky="ew", pady=(8, 0))
+
+        # De la droite vers la gauche : Déconnexion, horloge
+        self.logout_button = ctk.CTkButton(
+            footer, text="Déconnexion", width=96, height=30, corner_radius=15,
+            fg_color=ROSE, hover_color=ROSE_HOVER, font=("Arial", 11, "bold"),
+            command=self.logout,
+        )
+        self.logout_button.pack(side="right", padx=(8, 0))
+        self.clock_label = ctk.CTkLabel(
+            footer, text="", font=("Arial", 12, "bold"), text_color=MUTED
+        )
+        self.clock_label.pack(side="right", padx=(0, 14))
+
         self.banner = ctk.CTkLabel(
-            body, text="", height=32, corner_radius=10, fg_color="transparent",
+            footer, text="", height=32, corner_radius=10, fg_color="transparent",
             font=("Arial", 12, "bold"), anchor="w",
         )
-        self.banner.grid(row=1, column=0, sticky="ew", pady=(8, 0))
+        self.banner.pack(side="left", fill="x", expand=True)
+
+    def _open_login(self):
+        auth.LoginWindow(self, on_success=self._on_login_success, on_cancel=self.on_close)
+
+    def _on_login_success(self, username, role):
+        self.current_user = username
+        self.current_role = role
+        is_admin = role == auth.ROLE_ADMIN
+        for page, button in self.nav_buttons.items():
+            button.pack_forget()
+            if page in ADMIN_PAGES and not is_admin:
+                continue
+            button.pack(side="left", padx=1, pady=14)
+        label = "Administrateur" if is_admin else "Opérateur"
+        self.user_label.configure(text="Admin" if is_admin else "Opérateur")
+        self.deiconify()
+        self.show_page("Tableau de bord")
+        self.set_status(f"Bienvenue {username} ({label}).", "success")
+
+    def logout(self):
+        if not messagebox.askyesno("Déconnexion", "Voulez-vous vous déconnecter ?"):
+            return
+        self.stop_camera()
+        self.auto_var.set(False)
+        self.current_user = None
+        self.current_role = None
+        self.current_plate = None
+        self.last_result = None
+        self.user_label.configure(text="")
+        self.withdraw()
+        self.after(100, self._open_login)
 
     def _tick_clock(self):
         if self._closed:
             return
-        self.clock_label.configure(text=datetime.now().strftime("%d/%m/%Y   %H:%M:%S"))
+        self.clock_label.configure(text=datetime.now().strftime("%d/%m/%Y  %H:%M:%S"))
         self._clock_job = self.after(1000, self._tick_clock)
 
     def show_page(self, name):
         if name not in PAGES:
+            return
+        if name in ADMIN_PAGES and self.current_role != auth.ROLE_ADMIN:
+            self.set_status("Accès réservé à l'Administrateur.", "error")
             return
 
         for child in self.page_container.winfo_children():
@@ -1387,15 +1445,16 @@ class ParkingDashboard(ctk.CTk):
             ctk.CTkLabel(self.history_table, text="Aucun pointage trouvé.", text_color=MUTED).pack(pady=30)
             return
         for p in passages:
+            actions = [
+                ("Détails", lambda pid=p["id"]: self.open_passage_details(pid), ROSE),
+                ("Ticket", lambda pid=p["id"]: self.show_ticket(pid), GOLD),
+            ]
+            if self.current_role == auth.ROLE_ADMIN:
+                actions.append(
+                    ("Suppr.", lambda pid=p["id"]: self.delete_passage_action(pid), RED)
+                )
             self._table_row(
-                self.history_table,
-                self._passage_cells(p),
-                self.PASSAGE_COLUMNS,
-                actions=[
-                    ("Détails", lambda pid=p["id"]: self.open_passage_details(pid), ROSE),
-                    ("Ticket", lambda pid=p["id"]: self.show_ticket(pid), GOLD),
-                    ("Suppr.", lambda pid=p["id"]: self.delete_passage_action(pid), RED),
-                ],
+                self.history_table, self._passage_cells(p), self.PASSAGE_COLUMNS, actions=actions
             )
 
     def delete_passage_action(self, passage_id):
@@ -1843,7 +1902,7 @@ class ParkingDashboard(ctk.CTk):
                 chip = ctk.CTkFrame(line, fg_color=ROSE_LIGHT, corner_radius=12)
                 chip.pack(side="left", expand=True, fill="x", padx=4)
                 ctk.CTkLabel(
-                    chip, text=display_plate(item['plate']), font=("Arial", 13, "bold"), text_color=BAR
+                    chip, text=_tunis_plate_label(item['plate']), font=("Arial", 13, "bold"), text_color=BAR
                 ).pack(anchor="w", padx=12, pady=(8, 0))
                 ctk.CTkLabel(
                     chip,
