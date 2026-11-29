@@ -1,29 +1,29 @@
-# ParkEye — Parking Intelligent avec Reconnaissance des Plaques Tunisiennes
+# ParkEye — Smart Parking System with Tunisian License Plate Recognition
 
-Application Python (CustomTkinter) qui détecte les véhicules par caméra en temps réel (OpenCV + YOLOv8), lit automatiquement leur plaque d'immatriculation tunisienne (`<série> تونس <numéro>`) et gère le pointage complet (Entrée, Sortie, Durée, Tarification).
+A Python desktop application (`CustomTkinter`) that detects vehicles in real time via camera (`OpenCV` + `YOLOv8`), automatically reads Tunisian license plates (`<series> تونس <number>`), and manages parking access and billing (Entry, Exit, Duration, Pricing).
 
-## Fonctionnalités principales
+## Key Features
 
-- **Détection en direct par caméra (OpenCV + YOLOv8)** : ouverture de la webcam, capture d'image instantanée (`Capturer`), détection de véhicule avec rectangle de suivi.
-- **Reconnaissance des plaques tunisiennes (`license_plate.pt` + OpenCV + EasyOCR)** :
-  - Localisation et extraction de la zone de plaque (aperçu en direct).
-  - Amélioration d'image (niveaux de gris, CLAHE, netteté, séparation de zones).
-  - Affichage formaté (`153 تونس 3217`) et lecteur multi-votes (`PlateVoter`).
-- **Pointage automatique & manuel (SQLite)** :
-  - **Entrée** : vérification anti-doublon, contrôle de capacité et vérification Liste Noire.
-  - **Sortie** : correspondance automatique (avec tolérance d'1 chiffre erroné), calcul de durée et tarification TND.
+- **Live Camera Detection (`OpenCV` + `YOLOv8`)**: Webcam access, instant snapshot capture (`Capturer`), and vehicle detection with bounding boxes.
+- **Tunisian License Plate Recognition (`license_plate.pt` + `OpenCV` + `EasyOCR`)**:
+  - License plate localization and region extraction (live preview).
+  - Image preprocessing (grayscale, CLAHE, sharpening, region separation).
+  - Formatted plate display (`153 تونس 3217`) and multi-frame voting (`PlateVoter`).
+- **Automated & Manual Access Logging (`SQLite`)**:
+  - **Entry**: Duplicate prevention, capacity checks, and Blacklist verification.
+  - **Exit**: Automatic plate matching (with 1-digit error tolerance), stay duration calculation, and TND fare computation.
 
-## Ajouts & Fonctionnalités avancées
+## Additional & Advanced Features
 
-- **Gestion Abonnés / VIP & Liste Noire** : accès gratuit automatique pour les VIP/Employés et blocage avec alerte pour la Liste Noire.
-- **Simulation de Barrière Automatique** : ouverture automatique animée (5s) et signal sonore configurable.
-- **Preuves photo automatiques** : sauvegarde de la capture caméra à chaque pointage, consultable depuis le détail du passage.
-- **Tickets de stationnement** : génération et export de reçus `.txt`.
-- **Lecture de plaque en direct** : rectangle sur la voiture, rectangle `LICENSE PLATE` sur la plaque et numéro lu directement sur le flux caméra.
-- **Tarification & tickets** : grille tarifaire, simulateur, montant estimé des véhicules présents, ticket affiché à la sortie, impression et export `.txt`.
-- **Rapports & Graphiques** : jauge d'occupation, affluence horaire, recettes des 7 derniers jours, véhicules les plus fréquents, export CSV (Excel).
+- **Subscribers / VIP & Blacklist Management**: Automatic free access for VIPs/Staff and alert blocking for Blacklisted vehicles.
+- **Simulated Automatic Barrier**: Animated 5-second barrier opening with configurable sound alerts.
+- **Automatic Photo Evidence**: Saves camera snapshots on each event, accessible from the entry/exit details view.
+- **Parking Tickets**: Generates and exports `.txt` receipts.
+- **Live Plate Overlay**: Displays vehicle bounding boxes, a `LICENSE PLATE` box, and the recognized plate number directly on the camera feed.
+- **Pricing & Tickets**: Rate schedule, fare simulator, estimated revenue for currently parked vehicles, exit ticket preview, printing, and `.txt` export.
+- **Reports & Analytics**: Occupancy gauge, hourly traffic, revenue over the last 7 days, most frequent vehicles, and CSV (Excel) export.
 
-## Lancement
+## Getting Started
 
 ```bash
 python main.py
