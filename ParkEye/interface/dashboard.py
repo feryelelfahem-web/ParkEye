@@ -1843,7 +1843,7 @@ class ParkingDashboard(ctk.CTk):
                 chip = ctk.CTkFrame(line, fg_color=ROSE_LIGHT, corner_radius=12)
                 chip.pack(side="left", expand=True, fill="x", padx=4)
                 ctk.CTkLabel(
-                    chip, text=f"#{i}  {display_plate(item['plate'])}", font=("Arial", 13, "bold"), text_color=BAR
+                    chip, text=display_plate(item['plate']), font=("Arial", 13, "bold"), text_color=BAR
                 ).pack(anchor="w", padx=12, pady=(8, 0))
                 ctk.CTkLabel(
                     chip,
@@ -1994,7 +1994,7 @@ class ParkingDashboard(ctk.CTk):
             ("Pointage", "SQLite : entrée, sortie, durée, tarification en TND"),
             ("Tickets", "Ticket affiché à la sortie, impression et export .txt"),
             ("Fonctions en plus", "VIP / Employés / Liste Noire, barrière simulée, jauge d'occupation, rapports, export CSV"),
-            ("Format de plaque", "<série> تونس <numéro>   (exemple : 153 \u2066 تونس \u2069 3217)"),
+            ("Format de plaque", f"<série> {TUNIS}{LRM} <numéro>   (exemple : 139 {TUNIS}{LRM} 5587)"),
         ]
         for title, value in lines:
             row = ctk.CTkFrame(card, fg_color="transparent")

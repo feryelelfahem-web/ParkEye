@@ -2,8 +2,6 @@
 
 Application Python (CustomTkinter) qui détecte les véhicules par caméra en temps réel (OpenCV + YOLOv8), lit automatiquement leur plaque d'immatriculation tunisienne (`<série> تونس <numéro>`) et gère le pointage complet (Entrée, Sortie, Durée, Tarification).
 
-Projet réalisé dans le cadre de la **2ème année BTP Informatique de Gestion**.
-
 ## Fonctionnalités principales
 
 - **Détection en direct par caméra (OpenCV + YOLOv8)** : ouverture de la webcam, capture d'image instantanée (`Capturer`), détection de véhicule avec rectangle de suivi.

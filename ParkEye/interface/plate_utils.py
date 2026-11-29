@@ -80,14 +80,14 @@ def normalize_plate_input(raw_text):
 
 
 def display_plate(text):
-    """Format plate string with LRM so Tkinter keeps left-to-right order."""
+    """Format plate string as '<series> تونس <serial>' with LRM for Tkinter."""
 
     parts = split_plate(text)
     if parts is None:
         return text
 
     series, serial = parts
-    return f"{series} {TUNIS}{LRM} {serial}"
+    return f"{LRM}{series}{LRM} {TUNIS} {LRM}{serial}{LRM}"
 
 
 def split_plate(text):
